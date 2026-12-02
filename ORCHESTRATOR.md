@@ -1,0 +1,57 @@
+# ORCHESTRATOR.md — Orchestrator Decision Log
+
+> **Maintained exclusively by the Orchestrator.**  
+> Records architectural, product, process, and scope decisions made throughout the Shear build (Dec 2 – Dec 15, 2026). Agents must read this file before starting work and treat all `ACTIVE` decisions as binding.
+
+---
+
+## Current Build State
+- **Active Phase:** Phase 0 complete → Dispatching **Phase 1 (Agent 1 — Cloud)**
+- **Selected Hackathon Track:** *TBD — provisionally `AI Agents`, finalized after Day 1 Latency Spike results*
+- **Target Submission Deadline:** December 15, 2026, 23:59 UTC (Superteam Earn — Long Tail Hackathon)
+
+---
+
+## Decision Log
+
+### DEC-001 — Dual-Repository Topology
+- **Date:** 2026-12-02
+- **Status:** ACTIVE
+- **Decision:** Separate coordination/internal docs from public product code:
+  - `deyoungjohn/shear-lab` (**private**): Blueprint, `AGENTS.md`, `ORCHESTRATOR.md`, `BUILD_PLAN.md`, `MEMORY.md`, `FRICTION_LOG.md`, `prompts/`, `handoffs/`.
+  - `deyoungjohn/shear` (**public**): All application code, scripts, tests, `.env.example`, and hackathon README.
+  - Locally, `shear/` is cloned inside `shear-lab/` and explicitly ignored in `shear-lab/.gitignore`.
+- **Rationale:** Keeps internal agent orchestration, prompts, and friction logs private while maintaining a clean, judge-ready public repository for Long Tail submission.
+
+### DEC-002 — Branching & Merge Policy
+- **Date:** 2026-12-02
+- **Status:** ACTIVE
+- **Decision:**
+  - Default branch for both repos is `main`; `master` is deleted locally and remotely.
+  - On `deyoungjohn/shear`, **only the Orchestrator pushes to `main`**. All build agents push to feature branches and open PRs for Orchestrator review/merge.
+  - On `deyoungjohn/shear-lab`, agents may push directly to `main` (with `git pull --rebase`) for docs, memory, friction logs, and handoffs.
+- **Rationale:** Enforces code quality, secret hygiene, and architectural coherence on the public repo while keeping doc handoffs low-friction.
+
+### DEC-003 — Monorepo Structure & Package Manager (`shear`)
+- **Date:** 2026-12-02
+- **Status:** ACTIVE
+- **Decision:** Structure `deyoungjohn/shear` as a TypeScript monorepo using **npm workspaces** (zero external package-manager bootstrap issues for cloud agents):
+  - `apps/web` — Next.js 15 (App Router) + Tailwind CSS + shadcn/ui + `@solana/wallet-adapter` + Solana Actions/Blinks API routes
+  - `apps/worker` — Long-running Node/TypeScript service (Fly.io / Railway) holding CoinGecko WS connections (`G1`, `G2`, `G5`) and reactive `liquidity_events` poller
+  - `packages/cg` — Server-only CoinGecko Analyst API client (REST + WS types, Redis caching, token-bucket rate limiter, `/key` budget monitor, strict DEX gating) + `<CgAttribution />` component
+  - `packages/core` — Pure TypeScript Deterministic Drain Velocity Score engine, receipt schema + SHA-256 hashing, shared domain types
+  - `packages/db` — Drizzle ORM schema & Postgres client (Neon/Supabase)
+  - `scripts/` — Standalone spikes, Replay Lab ingestion, and QA utilities (e.g., `spike-latency.ts`)
+- **Rationale:** Single clean public repo as recommended in the blueprint, with strict separation between server-only CoinGecko code, pure deterministic risk math, and long-running worker logic.
+
+### DEC-004 — Shared Deterministic Risk Engine (`packages/core`)
+- **Date:** 2026-12-02
+- **Status:** ACTIVE
+- **Decision:** The Drain Velocity Score engine must be implemented as pure, deterministic, side-effect-free TypeScript functions in `packages/core`, consumed identically by both `apps/worker` (live protection) and `apps/web` / Replay Lab (historical 60-token calibration).
+- **Rationale:** Guarantees that Replay Lab precision/recall metrics reflect the exact live engine running in production, and prevents any LLM drift in exit decisions.
+
+### DEC-005 — Cloud Agent Handling of Missing Live API Keys
+- **Date:** 2026-12-02
+- **Status:** ACTIVE
+- **Decision:** Cloud agents without `CG_PRO_API_KEY` in their environment must write full unit/integration tests with realistic mocked payloads and make live spike/ingestion scripts runnable via env vars. If `CG_PRO_API_KEY` IS present in their environment, they should execute the live benchmark and record results in `MEMORY.md` / handoff.
+- **Rationale:** Prevents cloud agents from blocking on local secrets while keeping live verification one command away for the Orchestrator.

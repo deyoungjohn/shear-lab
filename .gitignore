@@ -1,0 +1,13 @@
+# Nested public code repo (tracked separately in deyoungjohn/shear)
+shear/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS / Editor / Logs
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
