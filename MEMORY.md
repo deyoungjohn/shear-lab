@@ -8,8 +8,8 @@
 ## Project Snapshot
 - **Product:** Shear — Real-time liquidity-drain circuit breaker & autonomous exit engine for Solana PumpSwap & Meteora DAMM v2.
 - **Public Code Repo:** `https://github.com/deyoungjohn/shear` (default branch: `main`, Orchestrator-only merges)
-- **Lab Repo:** `https://github.com/deyoungjohn/shear-lab` (default branch: `main`; *note: made public on 2026-12-02 by user so it could be attached to cloud agent chat — Orchestrator notified for `DEC-001` review*)
-- **Current Phase:** Phase 1 (`Agent 1`) merged into `shear` `main` via PR #1 (`33996dc`) → Ready for live `spike:latency` run & Phase 2 (`Agent 2`).
+- **Lab Repo:** `https://github.com/deyoungjohn/shear-lab` (default branch: `main`; *note: made public on 2026-12-02 by user so it could be attached to cloud agent chat — tracked in `DEC-006`*)
+- **Current Phase:** Phase 2 (`Agent 1`) implemented & verified on `feat/phase-2-db-wallet-scanner` (`e65fbe6`) — packaged in `shear-phase-2-handoff.zip` for Orchestrator review & PR merge (`DEC-006`).
 
 ## Key Interfaces & Contracts
 *(Populated as phases merge into `shear` `main`)*
@@ -22,9 +22,14 @@
   - Client-safe UI (`@shear/cg/attribution`): `<CgAttribution className? />`
 - `packages/core` (`@shear/core`):
   - Phase 1 domain types: `SUPPORTED_DEXES`, `SupportedDex`, `isSupportedDex`, `GuardMode`, `ExitTarget`, `RiskAction` *(Phase 4 adds Drain Velocity Score engine & SHA-256 receipt hashing)*
-- `packages/db` (`@shear/db`): Phase 1 shell (`DatabaseConfig`, `getDatabaseUrlFromEnv`); *Pending Phase 2 Drizzle schema*
+- `packages/db` (`@shear/db`):
+  - Drizzle ORM Postgres schema (`src/schema.ts`) & initial SQL migration (`drizzle/0000_slow_micromacro.sql`): `guards` (unique `(wallet_address, pool_address)`), `poolProfiles` (`pool_profiles`), `signals`, `exits`, `replayFixtures` (`replay_fixtures`), `replayEvents` (`replay_events`)
+  - Inferred types: `Guard`, `NewGuard`, `PoolProfile`, `NewPoolProfile`, `Signal`, `NewSignal`, `ExitRecord`, `NewExitRecord`, `ReplayFixture`, `NewReplayFixture`, `ReplayEvent`, `NewReplayEvent`
+  - Client & repositories: `createDb(databaseUrl?)`, `getDatabaseUrlFromEnv()`, `GuardRepository`, `PostgresGuardRepository`, `MemoryGuardRepository`, `createGuardRepositoryFromEnv()`, `validateCreateGuardInput`, `validateUpdateGuardInput`, `GuardValidationError`
 - `apps/worker` (`@shear/worker`): Phase 1 entry stub (`getWorkerInfo`); *Pending Phase 3 WS worker*
-- `apps/web` (`@shear/web`): Next.js 15 App Router + Tailwind CSS landing/status page rendering `<CgAttribution />`; *Pending Phase 2–6 screens*
+- `apps/web` (`@shear/web`):
+  - API routes: `GET`/`POST /api/scan` (`WalletScanResult` via server-only `@shear/cg` with labeled `source: "demo"` fallback), `GET`/`POST /api/guards`, `PATCH`/`DELETE /api/guards/[id]`
+  - UI: `SolanaWalletProvider` (Phantom, Solflare, Wallet Standard/Backpack), `ShearDashboard` (Connect Wallet + Paste Address + Demo Wallet, metrics strip, `RiskCard` grid, `GuardSettingsDrawer` for Watch/Ask/Auto + slippage + exit target + LP threshold, visible `<CgAttribution />`)
 
 ---
 
@@ -67,6 +72,21 @@
   - Applied `shear-phase-1.bundle` into `.worktrees/agent-1`, reviewed all `@shear/cg` constraints (`FL-001`, `FL-002`, `ServerOnlyError`, `<CgAttribution />`), verified zero secret patterns, and ran `npm ci`, `build`, `typecheck`, `lint`, `test` (14/14), and `spike:latency` (graceful no-key exit).
   - Pushed `feat/phase-1-scaffold-cg-spike`, opened PR #1, merged into `deyoungjohn/shear` `main`, and fast-forwarded `shear-lab` `main` with `shear-lab-agent-1.bundle`.
 - **Next:** Run live `spike:latency` once `CG_PRO_API_KEY` is available, and author `prompts/agent-2.md` for Phase 2 (`packages/db` + Wallet Risk Scanner).
+
+### 2026-12-02 — Phase 2: `@shear/db` Drizzle Schema, Wallet Risk Scanner API & Connect & Scan UI (Agent 1)
+- **PR / Commit:** Branch `feat/phase-2-db-wallet-scanner` · commit `e65fbe6` (packaged in `shear-phase-2-handoff.zip` per `DEC-006`)
+- **Summary:**
+  - Implemented full Drizzle ORM + `postgres` schema in `packages/db/src/schema.ts` across all 6 tables (`guards`, `pool_profiles`, `signals`, `exits`, `replay_fixtures`, `replay_events`), Drizzle Kit config, initial SQL migration (`packages/db/drizzle/0000_slow_micromacro.sql`), `createDb()`, and `GuardRepository` (`PostgresGuardRepository` + `MemoryGuardRepository` fallback + strict input validators).
+  - Built server-only Wallet Risk Scanner (`apps/web/src/lib/scanner.ts`) and Next.js API routes: `GET`/`POST /api/scan`, `GET`/`POST /api/guards`, `PATCH`/`DELETE /api/guards/[id]`. Includes base58 validation, zero-liquidity dust filtering, top-15 cap, serial-rugger `/pnl` analysis, top-10 holder concentration, stonk-pool tagging, and clearly labeled `source: "demo"` fallback when `CG_PRO_API_KEY` is unset.
+  - Built Connect & Scan + Guard Settings UI (`SolanaWalletProvider`, `ShearDashboard`, `RiskCard`, `GuardSettingsDrawer`) with Phantom/Solflare/Wallet Standard (Backpack) support, paste-any-wallet search + Demo Wallet button, summary metrics, risk pills, Watch/Ask/Auto guard policy drawer, and visible `<CgAttribution />`.
+  - Added root `package.json` React 19 `overrides` to prevent `@solana/wallet-adapter-wallets` transitive deps from hoisting `react-dom@16` (`FL-007`).
+- **Verification:**
+  - `npm install` + `npm run db:generate --workspace=@shear/db` — passed (SQL migration generated)
+  - `npm run build` — passed (all 5 workspaces + Next.js 15 production build)
+  - `npm run typecheck` — passed (all 5 workspaces + `scripts/`, 0 errors)
+  - `npm run lint` — passed (`✔ No ESLint warnings or errors`)
+  - `npm test` — passed (4 test files, **23/23** tests passing)
+- **Next:** Orchestrator to review/merge `feat/phase-2-db-wallet-scanner` via worktree (`DEC-006`), apply `shear-lab-agent-1-phase-2.bundle`, and dispatch Phase 3 (`apps/worker` CoinGecko WS manager & reactive `liquidity_events` poller).
 
 ---
 

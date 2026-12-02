@@ -45,6 +45,13 @@
 - **Root Cause:** Sandbox Node runtime is 18.20.4 while newer transitive packages target Node 20+.
 - **Fix / Guardrail:** `npm install`, `npm run build`, `npm run typecheck`, `npm run lint`, and `npm test` all succeed cleanly on Node 18.20.4. Downstream agents on Node 20+ will not see `EBADENGINE` warnings; if upgrading to Next 16 later, migrate `next lint` to ESLint CLI.
 
+### FL-007 — `@solana/wallet-adapter-wallets` Hoisted `react-dom@16.14.0` Under React 19
+- **Date / Agent:** 2026-12-02 / Agent 1 (Phase 2)
+- **Category:** Tooling
+- **Symptom / Wrong Assumption:** Installing `@solana/wallet-adapter-wallets` alongside Next.js 15 + React 19 caused `next build` to fail with `Module not found: Can't resolve 'react-dom/client'`.
+- **Root Cause:** Transitive wallet adapter dependencies (`@keystonehq/sdk` -> `react-modal`) declare older React peer ranges, causing npm workspaces to hoist `react-dom@16.14.0` into root `node_modules/`.
+- **Fix / Guardrail:** Added `"overrides": { "react": "^19.0.0", "react-dom": "^19.0.0" }` to root `package.json` and regenerated `package-lock.json`. Keep this override in root `package.json` for all future phases.
+
 ---
 
 ## Entry Template (Copy for New Entries)
