@@ -1,5 +1,8 @@
 # ORCHESTRATOR.md — Orchestrator Decision Log
 
+> **Orchestrator Rule — Prompt Handoff Nudge:**  
+> After writing any agent prompt, always provide a short, copy-pasteable nudge in chat so the user can immediately dispatch the agent.
+
 > **Maintained exclusively by the Orchestrator.**  
 > Records architectural, product, process, and scope decisions made throughout the Shear build (Dec 2 – Dec 15, 2026). Agents must read this file before starting work and treat all `ACTIVE` decisions as binding.
 
