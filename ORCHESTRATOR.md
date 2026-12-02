@@ -9,7 +9,7 @@
 ---
 
 ## Current Build State
-- **Active Phase:** Phase 1 (`Agent 1`) verified & merged into `shear` `main` → Ready to dispatch **Phase 2 (Agent 2)**
+- **Active Phase:** Phase 1 merged (`PR #1`) → Dispatching **Phase 2 (Agent 1 — Cloud)** (`prompts/agent-1-phase-2.md`)
 - **Selected Hackathon Track:** *TBD — provisionally `AI Agents`, finalized after Day 1 Latency Spike results*
 - **Target Submission Deadline:** December 15, 2026, 23:59 UTC (Superteam Earn — Long Tail Hackathon)
 
