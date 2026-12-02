@@ -24,6 +24,27 @@
 - **Wrong Assumption:** Running `git add .` in `shear-lab` without ignoring `shear/` would stage `shear/` as an unintended gitlink/embedded repo.
 - **Fix / Guardrail:** Added `shear/` to `shear-lab/.gitignore` during Phase 0 setup.
 
+### FL-004 — `deyoungjohn/shear-lab` Changed from Private to Public for Cloud Agent Attachment
+- **Date / Agent:** 2026-12-02 / Agent 1
+- **Category:** Env
+- **Symptom / Wrong Assumption:** `DEC-001` specified `deyoungjohn/shear-lab` as a private repo, but the user had to make `shear-lab` public in order to attach it to the cloud agent chat session.
+- **Root Cause:** Cloud chat repository import required `shear-lab` to be public.
+- **Fix / Guardrail:** Communicated explicitly to Orchestrator in `MEMORY.md` and `handoffs/agent-1.md`. Treat `shear-lab` with the same zero-secrets hygiene as `shear` (already required by Rule 3), and Orchestrator should decide whether to update `DEC-001` or flip `shear-lab` back to private after cloud agent phases finish.
+
+### FL-005 — Cloud Sandbox Has No GitHub Push Credentials (`gh` / PAT / SSH) or `CG_PRO_API_KEY`
+- **Date / Agent:** 2026-12-02 / Agent 1
+- **Category:** Tooling
+- **Symptom / Wrong Assumption:** `prompts/agent-1.md` assumed the cloud agent could run `git push`, open a GitHub PR, and push directly to `shear-lab` `main`.
+- **Root Cause:** The Gemini GitHub Connector only attaches read-only repo ZIP snapshots to chat; it does not inject `gh` CLI, SSH keys, or GitHub OAuth write tokens into the sandbox shell. `CG_PRO_API_KEY` is also not injected.
+- **Fix / Guardrail:** Cloned both public repos over HTTPS, committed all verified changes cleanly on `feat/phase-1-scaffold-cg-spike` (`shear`) and `main` (`shear-lab`), and exported git bundles (`shear-phase-1.bundle`, `shear-lab-agent-1.bundle`) so the user/Orchestrator can push and open the PR with two commands. Followed `DEC-005` for missing `CG_PRO_API_KEY`.
+
+### FL-006 — Node 18.20.4 Engine Warnings & Next.js 15 `next lint` Deprecation Notice
+- **Date / Agent:** 2026-12-02 / Agent 1
+- **Category:** Tooling
+- **Symptom / Wrong Assumption:** Cloud sandbox runs Node `v18.20.4` / npm `9.2.0`; transitive deps (`minimatch@11`, `eslint-visitor-keys@5`) emit `EBADENGINE` warnings and Next 15.5.29 prints a `next lint` deprecation notice.
+- **Root Cause:** Sandbox Node runtime is 18.20.4 while newer transitive packages target Node 20+.
+- **Fix / Guardrail:** `npm install`, `npm run build`, `npm run typecheck`, `npm run lint`, and `npm test` all succeed cleanly on Node 18.20.4. Downstream agents on Node 20+ will not see `EBADENGINE` warnings; if upgrading to Next 16 later, migrate `next lint` to ESLint CLI.
+
 ---
 
 ## Entry Template (Copy for New Entries)

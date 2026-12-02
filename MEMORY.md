@@ -8,16 +8,23 @@
 ## Project Snapshot
 - **Product:** Shear — Real-time liquidity-drain circuit breaker & autonomous exit engine for Solana PumpSwap & Meteora DAMM v2.
 - **Public Code Repo:** `https://github.com/deyoungjohn/shear` (default branch: `main`, Orchestrator-only merges)
-- **Private Lab Repo:** `https://github.com/deyoungjohn/shear-lab` (default branch: `main`, agents push doc/memory/handoff updates directly)
-- **Current Phase:** Phase 0 complete; Phase 1 (`Agent 1`) queued.
+- **Lab Repo:** `https://github.com/deyoungjohn/shear-lab` (default branch: `main`; *note: made public on 2026-12-02 by user so it could be attached to cloud agent chat — Orchestrator notified for `DEC-001` review*)
+- **Current Phase:** Phase 1 (`Agent 1`) implemented & verified on `feat/phase-1-scaffold-cg-spike` (pending Orchestrator push/PR merge & live `spike:latency` run).
 
 ## Key Interfaces & Contracts
 *(Populated as phases merge into `shear` `main`)*
-- `packages/cg`: *Pending Phase 1*
-- `packages/core`: *Pending Phase 1 / Phase 4*
-- `packages/db`: *Pending Phase 2*
-- `apps/worker`: *Pending Phase 3*
-- `apps/web`: *Pending Phase 1–6*
+- `packages/cg` (`@shear/cg` & `@shear/cg/attribution`):
+  - Server-only client: `CoinGeckoClient`, `createCoinGeckoClient(config?)`, `assertServerEnvironment()`, `DEFAULT_CG_PRO_BASE_URL`, `MAX_TRADES_RANGE_WINDOW_SECONDS`
+  - Endpoints: `getWalletBalances`, `getTokenInfo`, `getWalletPnl`, `getWalletTrades`, `getTopHolders`, `getLiquidityEvents` (DEX-gated to `pumpswap` | `meteora-damm-v2`, cacheless), `getStonkPools` (omits `checks=no_honeypot`), `getPoolTradesRange` (≤30d, `include_anomalous=false`, cacheless), `getApiKeyUsage`, `checkCreditBudget(warnThresholdPct?)`
+  - Cache & rate limit: `CacheAdapter`, `MemoryCache`, `UpstashRedisCache`, `createCacheAdapterFromEnv`, `CG_CACHE_TTLS`, `TokenBucketRateLimiter`
+  - Errors: `ServerOnlyError`, `UnsupportedDexError`, `InvalidTimeRangeError`, `CoinGeckoApiError`
+  - WS types: `OnchainSimpleTokenPriceMessage` (G1), `OnchainTradeMessage` (G2), `OnchainPoolStatsMessage` (G5)
+  - Client-safe UI (`@shear/cg/attribution`): `<CgAttribution className? />`
+- `packages/core` (`@shear/core`):
+  - Phase 1 domain types: `SUPPORTED_DEXES`, `SupportedDex`, `isSupportedDex`, `GuardMode`, `ExitTarget`, `RiskAction` *(Phase 4 adds Drain Velocity Score engine & SHA-256 receipt hashing)*
+- `packages/db` (`@shear/db`): Phase 1 shell (`DatabaseConfig`, `getDatabaseUrlFromEnv`); *Pending Phase 2 Drizzle schema*
+- `apps/worker` (`@shear/worker`): Phase 1 entry stub (`getWorkerInfo`); *Pending Phase 3 WS worker*
+- `apps/web` (`@shear/web`): Next.js 15 App Router + Tailwind CSS landing/status page rendering `<CgAttribution />`; *Pending Phase 2–6 screens*
 
 ---
 
@@ -34,6 +41,24 @@
   - Set default branch to `main` and removed `master` on both repositories.
   - Authored `prompts/agent-1.md` for Cloud Agent 1 (Phase 1: monorepo scaffold, `packages/cg`, Day 1 latency spike script).
 - **Next:** Dispatch Cloud Agent 1 with `prompts/agent-1.md`.
+
+### 2026-12-02 — Phase 1: Monorepo Scaffold, `@shear/cg` Client & Day 1 Latency Spike (Agent 1)
+- **PR / Commit:** Branch `feat/phase-1-scaffold-cg-spike` · commit `237062e` (packaged in `shear-phase-1.bundle` for push + PR targeting `main`, as cloud sandbox lacks GitHub push credentials — see `FL-005`)
+- **Orchestrator Notice (`DEC-001`):** User changed `deyoungjohn/shear-lab` visibility to **public** so it could be attached to the cloud agent chat. Review `DEC-001` / repo privacy once cloud agent handoffs are complete (see `FL-004`).
+- **Summary:**
+  - Scaffolded npm workspaces monorepo (`apps/web`, `apps/worker`, `packages/cg`, `packages/core`, `packages/db`, `scripts/`) with strict `tsconfig.base.json` and Vitest (`vitest.config.ts`).
+  - Built bootable Next.js 15 App Router + Tailwind CSS shell in `apps/web` rendering `<CgAttribution />` from `@shear/cg/attribution`, plus minimal entry stubs for `apps/worker`, `packages/core`, and `packages/db`.
+  - Implemented full server-only `@shear/cg` client with browser guard (`ServerOnlyError`), `UpstashRedisCache` + `MemoryCache` with exact blueprint TTLs, 450 RPM `TokenBucketRateLimiter`, `/key` `checkCreditBudget()`, strict DEX gate (`UnsupportedDexError` for non-`pumpswap`/`meteora-damm-v2`), Solana `megafilter` omitting `checks=no_honeypot`, and ≤30d `include_anomalous=false` `getPoolTradesRange()`.
+  - Implemented Day 1 latency benchmark spike (`scripts/spike-latency.ts` + testable `scripts/spike-latency-lib.ts`) supporting WS `OnchainTrade (G2)` + REST `liquidity_events` timing and 10s p95 GO/NO_GO reporting.
+  - Updated `.env.example` with `CG_API_BASE_URL`, `CG_WS_URL`, `SPIKE_PUMPSWAP_POOL`, `SPIKE_METEORA_POOL`, `SPIKE_DURATION_SEC` (all placeholder/empty values; zero secrets).
+- **Verification:**
+  - `npm install` — passed (409 packages)
+  - `npm run build` — passed (all 5 workspaces + Next.js 15 static prerender)
+  - `npm run typecheck` — passed (all 5 workspaces + `scripts/`)
+  - `npm run lint` — passed (`✔ No ESLint warnings or errors`)
+  - `npm test` — passed (2 test files, 14/14 tests passed)
+  - `npm run spike:latency` (without `CG_PRO_API_KEY`) — exited cleanly with setup instructions (`DEC-005`)
+- **Next:** Orchestrator to push `feat/phase-1-scaffold-cg-spike` from bundle, open/review/merge PR, run live `CG_PRO_API_KEY=... npm run spike:latency -- --duration-sec 60` to finalize track positioning, and dispatch Agent 2 (Phase 2: `packages/db` Drizzle schema + Wallet Risk Scanner).
 
 ---
 
