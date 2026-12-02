@@ -9,7 +9,7 @@
 ---
 
 ## Current Build State
-- **Active Phase:** Phase 0 complete → Dispatching **Phase 1 (Agent 1 — Cloud)**
+- **Active Phase:** Phase 1 (`Agent 1`) verified & merged into `shear` `main` → Ready to dispatch **Phase 2 (Agent 2)**
 - **Selected Hackathon Track:** *TBD — provisionally `AI Agents`, finalized after Day 1 Latency Spike results*
 - **Target Submission Deadline:** December 15, 2026, 23:59 UTC (Superteam Earn — Long Tail Hackathon)
 
@@ -58,3 +58,15 @@
 - **Status:** ACTIVE
 - **Decision:** Cloud agents without `CG_PRO_API_KEY` in their environment must write full unit/integration tests with realistic mocked payloads and make live spike/ingestion scripts runnable via env vars. If `CG_PRO_API_KEY` IS present in their environment, they should execute the live benchmark and record results in `MEMORY.md` / handoff.
 - **Rationale:** Prevents cloud agents from blocking on local secrets while keeping live verification one command away for the Orchestrator.
+
+### DEC-006 — Cloud Agent Git Bundle & Per-Agent Worktree Workflow
+- **Date:** 2026-12-02
+- **Status:** ACTIVE
+- **Decision:** Because cloud agents cannot push to GitHub (even with both repos public), every cloud agent MUST package its work as git bundles in a handoff zip (`shear-<phase>.bundle` for its feature branch on `deyoungjohn/shear`, `shear-lab-<agent>.bundle` for doc updates on `deyoungjohn/shear-lab`, plus `<agent>-handoff.md`). For each agent, the Orchestrator:
+  1. Creates a dedicated git worktree at `shear-lab/.worktrees/<agent>` off `deyoungjohn/shear` (ignored by `shear-lab/.gitignore`).
+  2. Fetches and checks out the agent's feature branch from the bundle into that worktree.
+  3. Reviews the code and runs full verification (`npm ci`, `build`, `typecheck`, `lint`, `test`, secret scan).
+  4. Pushes the feature branch, opens a Pull Request against `deyoungjohn/shear` `main`, and merges it once verified.
+  5. Applies the `shear-lab` doc bundle to `shear-lab` `main` and pushes.
+- **Rationale:** Gives every cloud agent an isolated, clean review worktree while keeping `deyoungjohn/shear` `main` strictly Orchestrator-gated via real GitHub PRs.
+- **Note on `DEC-001`:** `deyoungjohn/shear-lab` was made public on 2026-12-02 so cloud agents can attach it cleanly; Rule 3 (zero secrets in either repo) remains strictly enforced.

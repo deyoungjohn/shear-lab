@@ -1,6 +1,9 @@
 # Nested public code repo (tracked separately in deyoungjohn/shear)
 shear/
 
+# Per-agent git worktrees (used by Orchestrator to apply/review bundles)
+.worktrees/
+
 # Environment & secrets
 .env
 .env.*

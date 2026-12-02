@@ -9,7 +9,7 @@
 - **Product:** Shear — Real-time liquidity-drain circuit breaker & autonomous exit engine for Solana PumpSwap & Meteora DAMM v2.
 - **Public Code Repo:** `https://github.com/deyoungjohn/shear` (default branch: `main`, Orchestrator-only merges)
 - **Lab Repo:** `https://github.com/deyoungjohn/shear-lab` (default branch: `main`; *note: made public on 2026-12-02 by user so it could be attached to cloud agent chat — Orchestrator notified for `DEC-001` review*)
-- **Current Phase:** Phase 1 (`Agent 1`) implemented & verified on `feat/phase-1-scaffold-cg-spike` (pending Orchestrator push/PR merge & live `spike:latency` run).
+- **Current Phase:** Phase 1 (`Agent 1`) merged into `shear` `main` via PR #1 (`33996dc`) → Ready for live `spike:latency` run & Phase 2 (`Agent 2`).
 
 ## Key Interfaces & Contracts
 *(Populated as phases merge into `shear` `main`)*
@@ -59,6 +59,14 @@
   - `npm test` — passed (2 test files, 14/14 tests passed)
   - `npm run spike:latency` (without `CG_PRO_API_KEY`) — exited cleanly with setup instructions (`DEC-005`)
 - **Next:** Orchestrator to push `feat/phase-1-scaffold-cg-spike` from bundle, open/review/merge PR, run live `CG_PRO_API_KEY=... npm run spike:latency -- --duration-sec 60` to finalize track positioning, and dispatch Agent 2 (Phase 2: `packages/db` Drizzle schema + Wallet Risk Scanner).
+
+### 2026-12-02 — Phase 1 PR #1 Merged & Bundle/Worktree Workflow Adopted (Orchestrator)
+- **PR / Commit:** `https://github.com/deyoungjohn/shear/pull/1` · merged into `shear` `main` at `33996dc`
+- **Summary:**
+  - Adopted `DEC-006` (per-agent git worktree under `.worktrees/<agent>` + git bundle handoff workflow) in `ORCHESTRATOR.md`, `AGENTS.md`, and `.gitignore`.
+  - Applied `shear-phase-1.bundle` into `.worktrees/agent-1`, reviewed all `@shear/cg` constraints (`FL-001`, `FL-002`, `ServerOnlyError`, `<CgAttribution />`), verified zero secret patterns, and ran `npm ci`, `build`, `typecheck`, `lint`, `test` (14/14), and `spike:latency` (graceful no-key exit).
+  - Pushed `feat/phase-1-scaffold-cg-spike`, opened PR #1, merged into `deyoungjohn/shear` `main`, and fast-forwarded `shear-lab` `main` with `shear-lab-agent-1.bundle`.
+- **Next:** Run live `spike:latency` once `CG_PRO_API_KEY` is available, and author `prompts/agent-2.md` for Phase 2 (`packages/db` + Wallet Risk Scanner).
 
 ---
 

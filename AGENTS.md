@@ -6,14 +6,13 @@ This file defines **non-negotiable rules** for every agent working on **Shear** 
 
 ## Rule 1 — `shear` Main Branch Is Orchestrator-Only (HARD RULE)
 - **ONLY the Orchestrator may push to `main` on `deyoungjohn/shear`.**
-- All other agents MUST create a descriptive branch off `main` (e.g., `feat/phase-1-scaffold-cg-spike`, `fix/ws-reconnect`, `chore/docs-update`), push to that branch, and **open a Pull Request** targeting `main`.
+- All other agents MUST create a descriptive branch off `main` (e.g., `feat/phase-1-scaffold-cg-spike`, `fix/ws-reconnect`, `chore/docs-update`).
+- **Cloud Agent Bundle Handoff (`DEC-006`):** Because cloud agents cannot push directly to GitHub, commit your work on your feature branch and export a git bundle (`git bundle create shear-<phase>.bundle main..HEAD`) inside a handoff zip along with your `shear-lab` bundle and `<agent>-handoff.md`. The Orchestrator will apply your bundle in a dedicated git worktree, review & verify it, push the branch, open the PR, and merge to `main`.
 - **Never** push directly to `shear` `main`, **never** merge your own PR, and **never** force-push shared branches.
-- Wait for the Orchestrator to review and merge your PR.
 
-## Rule 2 — `shear-lab` Direct Push Allowed for Docs
-- `deyoungjohn/shear-lab` is the private coordination repo for blueprints, plans, prompts, handoffs, decisions, and memory.
-- Agents **MAY push directly to `main` on `shear-lab`** for documentation updates (`MEMORY.md`, `FRICTION_LOG.md`, `handoffs/*.md`).
-- Always run `git pull --rebase origin main` before pushing to `shear-lab` to avoid clobbering concurrent updates.
+## Rule 2 — `shear-lab` Docs & Bundle Updates
+- `deyoungjohn/shear-lab` is the coordination repo for blueprints, plans, prompts, handoffs, decisions, and memory.
+- Local agents with push access may push directly to `main` on `shear-lab` (always `git pull --rebase origin main` first). Cloud agents without push access must commit their `MEMORY.md`, `FRICTION_LOG.md`, and `handoffs/<agent>.md` changes locally on `main` and export `shear-lab-<agent>.bundle` (`git bundle create shear-lab-<agent>.bundle origin/main..HEAD`) in the handoff zip.
 - **Never** modify `AGENTS.md` or `ORCHESTRATOR.md` (Orchestrator-only governance files).
 - **Never** commit application source code or secrets into `shear-lab`.
 
