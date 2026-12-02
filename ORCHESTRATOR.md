@@ -9,7 +9,7 @@
 ---
 
 ## Current Build State
-- **Active Phase:** Phase 1 merged (`PR #1`) → Dispatching **Phase 2 (Agent 1 — Cloud)** (`prompts/agent-1-phase-2.md`)
+- **Active Phase:** Phase 2 merged (`PR #2`, `45e7982`) → Ready to dispatch **Phase 3** (`apps/worker` WS manager & reactive LP poller)
 - **Selected Hackathon Track:** *TBD — provisionally `AI Agents`, finalized after Day 1 Latency Spike results*
 - **Target Submission Deadline:** December 15, 2026, 23:59 UTC (Superteam Earn — Long Tail Hackathon)
 
@@ -62,11 +62,12 @@
 ### DEC-006 — Cloud Agent Git Bundle & Per-Agent Worktree Workflow
 - **Date:** 2026-12-02
 - **Status:** ACTIVE
-- **Decision:** Because cloud agents cannot push to GitHub (even with both repos public), every cloud agent MUST package its work as git bundles in a handoff zip (`shear-<phase>.bundle` for its feature branch on `deyoungjohn/shear`, `shear-lab-<agent>.bundle` for doc updates on `deyoungjohn/shear-lab`, plus `<agent>-handoff.md`). For each agent, the Orchestrator:
-  1. Creates a dedicated git worktree at `shear-lab/.worktrees/<agent>` off `deyoungjohn/shear` (ignored by `shear-lab/.gitignore`).
-  2. Fetches and checks out the agent's feature branch from the bundle into that worktree.
-  3. Reviews the code and runs full verification (`npm ci`, `build`, `typecheck`, `lint`, `test`, secret scan).
-  4. Pushes the feature branch, opens a Pull Request against `deyoungjohn/shear` `main`, and merges it once verified.
-  5. Applies the `shear-lab` doc bundle to `shear-lab` `main` and pushes.
+- **Decision:** Because cloud agents cannot push to GitHub (even with both repos public), every cloud agent MUST package its work as git bundles in a handoff zip (`shear-<phase>.bundle` for its feature branch on `deyoungjohn/shear`, `shear-lab-<agent>.bundle` for doc updates on `deyoungjohn/shear-lab`, plus `<agent>-handoff.md`). Upon user nudge (no chat upload needed), the Orchestrator:
+  1. Copies the downloaded handoff zip from Windows Downloads (`/mnt/c/Users/DELL/Downloads`) into `shear-lab/.bundles/` (ignored by `.gitignore`).
+  2. Creates a dedicated git worktree at `shear-lab/.worktrees/<agent>` off `deyoungjohn/shear` (ignored by `shear-lab/.gitignore`).
+  3. Fetches and checks out the agent's feature branch from the bundle into that worktree.
+  4. Reviews the code and runs full verification (`npm ci`, `build`, `typecheck`, `lint`, `test`, secret scan).
+  5. Pushes the feature branch, opens a Pull Request against `deyoungjohn/shear` `main`, and merges it once verified.
+  6. Applies the `shear-lab` doc bundle to `shear-lab` `main` and pushes.
 - **Rationale:** Gives every cloud agent an isolated, clean review worktree while keeping `deyoungjohn/shear` `main` strictly Orchestrator-gated via real GitHub PRs.
 - **Note on `DEC-001`:** `deyoungjohn/shear-lab` was made public on 2026-12-02 so cloud agents can attach it cleanly; Rule 3 (zero secrets in either repo) remains strictly enforced.

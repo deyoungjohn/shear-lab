@@ -88,6 +88,15 @@
   - `npm test` — passed (4 test files, **23/23** tests passing)
 - **Next:** Orchestrator to review/merge `feat/phase-2-db-wallet-scanner` via worktree (`DEC-006`), apply `shear-lab-agent-1-phase-2.bundle`, and dispatch Phase 3 (`apps/worker` CoinGecko WS manager & reactive `liquidity_events` poller).
 
+### 2026-12-02 — Phase 2 PR #2 Merged & Windows Downloads Auto-Ingest Enabled (Orchestrator)
+- **PR / Commit:** `https://github.com/deyoungjohn/shear/pull/2` · merged into `shear` `main` at `45e7982`
+- **Summary:**
+  - Applied `shear-phase-2.bundle` in dedicated worktree `.worktrees/agent-1-phase-2`, reviewed `@shear/db` schema/repositories, `/api/scan`, `/api/guards`, and `ShearDashboard` (`<CgAttribution />` verified, zero secret matches).
+  - Verified `npm ci` (1,403 packages), `npm run build` (5 workspaces + Next.js 15), `npm run typecheck`, `npm run lint`, and `npm test` (23/23 tests across 4 files).
+  - Pushed `feat/phase-2-db-wallet-scanner`, opened and merged PR #2 into `deyoungjohn/shear` `main`, and fast-forwarded `shear-lab` `main` with `shear-lab-agent-1-phase-2.bundle`.
+  - Updated `DEC-006` and `.gitignore` (`.bundles/`): going forward, Orchestrator copies cloud agent handoff zips directly from `/mnt/c/Users/DELL/Downloads` upon user nudge (no chat uploads required).
+- **Next:** Dispatch Phase 3 (`apps/worker` CoinGecko WS manager & reactive `liquidity_events` poller).
+
 ---
 
 ## Entry Template (Copy for New Entries)
