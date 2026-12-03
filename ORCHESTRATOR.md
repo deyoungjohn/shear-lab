@@ -11,7 +11,7 @@
 ---
 
 ## Current Build State
-- **Active Phase:** Phase 5 merged (`PR #5`, `5cbb8dc`) → Dispatching **Phase 6 (Agent 1 — Cloud)** (`prompts/agent-1-phase-6.md`)
+- **Active Phase:** Phase 6 merged (`PR #6`, `c76a687`) → Dispatching **Phase 7 (Agent 1 — Cloud)** (`prompts/agent-1-phase-7.md`)
 - **Selected Hackathon Track:** **`AI Agents`** *(confirmed after Dec 3 live benchmark — see `DEC-007`: ~4.9s p50 WS latency supports autonomous Drain Velocity monitoring + grounded rationales + Ask/Auto exits, while emphasizing Replay Lab calibration and pre-emptive risk cards rather than sub-second MEV frontrunning)*
 - **Target Submission Deadline:** December 15, 2026, 23:59 UTC (Superteam Earn — Long Tail Hackathon)
 
@@ -86,3 +86,13 @@
   2. Position Shear around **multi-minute liquidity drains (~4.9s median WS arrival + ~450ms reactive `liquidity_events` checks)**, leaning heavily on **Replay Lab empirical calibration**, **developer-history/serial-rugger risk cards**, **1-tap Ask-mode Solana Blinks**, and **policy-bounded Auto exits** — never claiming sub-second Jito MEV frontrunning (per Blueprint Section 8 & 9).
   3. Note for Phase 6 / QA: filter out stale initial WS backfill trades (`Date.now() - tradeTs > 60s`) or test on higher-volume pools for cleaner p95 telemetry.
   4. **Run 2 Confirmation (2026-12-03T10:54:49Z — Top 24h-Volume Pools):** PumpSwap `7MskNN9iH4aLjgGF1bNPcfDaCLKbbkfLbgLyj5AeorHV` returned **4 real LP-remove events** (`1,188 ms`) and Meteora DAMM v2 `EDJdCNijPJwEL28mHWQteNDoRC1RfZG1iqB5XezW9bp7` returned **2 real LP-remove events** (`536 ms`). Also confirmed `FL-011`: CoinGecko WS pushes the last historical trade snapshot on `set_pools` subscribe (explaining Run 1's single 106s outlier, meaning the 3 live trades in Run 1 actually arrived in **3.16s–4.93s**!). Phase 6 includes a pre-subscription snapshot filter in `apps/worker` & `scripts/spike-latency.ts`.
+
+### DEC-008 — Mandatory Solana Mainnet Deployment (Zero Custom Anchor Program)
+- **Date:** 2026-12-03
+- **Status:** ACTIVE
+- **Decision:** Shear targets **Solana Mainnet exclusively** (per Long Tail hackathon guidance, since CoinGecko Onchain API operates on mainnet, not devnet) with **zero custom Anchor program deployment**:
+  - Swaps use mainnet **Jupiter Swap API** (`USDC` / `SOL`).
+  - `Ask` exits use mainnet **Solana Actions / Blinks** (`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`).
+  - `Auto` exits use native mainnet **SPL Token `Approve` delegation** (zero custom program rent).
+  - Verifiable incident receipts use the mainnet **Solana Memo Program** (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`) attaching `shear:v1:<64-char-sha256>` (~0.000005 SOL base tx fee, zero rent-exempt account storage, permanently verifiable on Solscan).
+- **Rationale:** Avoids ~1.5–3+ SOL in mainnet Anchor program executable rent while remaining 100% mainnet-native, verifiable, and sub-cent per exit.

@@ -19,7 +19,7 @@
 | **Phase 4** | Dec 7–8 (Day 6–7) | **Agent 1 (Cloud)** | `feat/phase-4-risk-engine-stonks` | `packages/core` Drain Velocity Engine + unit tests, LLM incident rationale writer, `MEME / TSLAx` Stonk Pool scanner |
 | **Phase 5** | Dec 9–10 (Day 8–9) | **Agent 1 (Cloud)** | `feat/phase-5-replay-lab` | Replay Lab ingestion (30 real rugs + 30 healthy pools via `/trades/range` + `liquidity_events`), trade-by-trade playback UI, precision/recall table |
 | **Phase 6** | Dec 11–12 (Day 10–11) | **Agent 1 (Cloud)** | `feat/phase-6-execution-blinks` | Jupiter Swap API, Solana Actions/Blinks `/api/actions/exit/[pool]`, policy-bounded `Auto` executor, Telegram alerts, Solana Memo receipts + "USD Saved" cron |
-| **Phase 7** | Dec 13–15 (Day 12–14) | Orchestrator + QA | `chore/phase-7-qa-submission` | Live $2 mainnet burner QA, `gitleaks` audit, attribution audit, README + screenshots/GIFs, <=3-min demo video, Superteam Earn submission |
+| **Phase 7** | Dec 13–15 (Day 12–14) | **Agent 1 (Cloud) + Orchestrator** | `chore/phase-7-qa-submission` | Live $2 mainnet burner QA, `gitleaks` audit, attribution audit, README + screenshots/GIFs, <=3-min demo video, Superteam Earn submission |
 
 ---
 
