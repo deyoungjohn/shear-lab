@@ -11,7 +11,7 @@
 ---
 
 ## Current Build State
-- **Active Phase:** **All 7 Build Phases Complete & Merged** (`PR #1`–`PR #7`, `shear` `main` at `86dd521`) → Ready for **Deployment, Live Mainnet Burner QA, Demo Video & Superteam Earn Submission**
+- **Active Phase:** Phases 1–7 merged (`PR #1`–`PR #7`) + Lightsail ops & OpenRouter live → Dispatching **Phase 8 (Agent 1 — Cloud)** (`prompts/agent-1-phase-8.md`: 2-Wallet SPL `Approve` Delegation, Agent Policy Hardening & Fuzz/SVM Battle-Testing)
 - **Selected Hackathon Track:** **`AI Agents`** *(confirmed after Dec 3 live benchmark — see `DEC-007`: ~4.9s p50 WS latency supports autonomous Drain Velocity monitoring + grounded rationales + Ask/Auto exits, while emphasizing Replay Lab calibration and pre-emptive risk cards rather than sub-second MEV frontrunning)*
 - **Target Submission Deadline:** December 15, 2026, 23:59 UTC (Superteam Earn — Long Tail Hackathon)
 
@@ -105,3 +105,12 @@
   - **Upstash Redis** free tier (or Redis REST) for `@shear/cg` TTL caching and worker→web SSE event bus.
   - `NEXT_PUBLIC_APP_URL=https://shear.incepture.dev` for Solana Actions / Blinks (`/actions.json`, `/api/actions/exit/[pool]`).
 - **Rationale:** Zero extra hosting cost, zero serverless SSE timeouts, sub-millisecond DB access between web and worker, and a clean custom HTTPS domain required for Phantom/Solflare/dial.to Blinks.
+
+### DEC-010 — Phase 8: True Two-Wallet SPL `Approve` Delegation, Policy Hardening & Fuzz/SVM Battle-Testing
+- **Date:** 2026-12-03
+- **Status:** ACTIVE
+- **Decision:** Add Phase 8 (`feat/phase-8-agent-hardening-fuzz`, Agent 1) to strengthen Shear's `AI Agents` track UVP before final mainnet demo:
+  1. True two-wallet SPL Token `Approve` / `Revoke` delegation (User Wallet A keeps tokens; Agent Wallet B holds ~0.01 SOL gas only; proceeds return strictly to Wallet A's `USDC`/`SOL` ATA).
+  2. Defense-in-depth autonomous agent guardrails (`AgentSafetyGuard`: idempotency, per-guard cooldown, global hourly circuit breaker, price-impact circuit breaker with `Ask` Blink downgrade, emergency kill switch).
+  3. Adversarial property/fuzz testing (`fast-check` + Vitest) and local SVM transaction simulation (`litesvm` or `@solana/web3.js` byte/instruction verification), with findings published in `README.md`.
+- **Rationale:** Directly answers the `AI Agents` judging lens (*"does it act reliably on its own, and are its answers grounded in data?"*) with empirical adversarial hardening and non-custodial delegation proof.
