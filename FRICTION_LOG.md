@@ -87,6 +87,13 @@
 - **Root Cause:** Vitest resolved `@solana/web3.js` to its CommonJS entry (`lib/index.cjs.js`) instead of its ESM build (`lib/index.esm.js`).
 - **Fix / Guardrail:** Added `"@solana/web3.js": path.resolve(__dirname, "node_modules/@solana/web3.js/lib/index.esm.js")` to `resolve.alias` in root `vitest.config.ts`. Works cleanly across both Node 18 and Node 20+.
 
+### FL-013 — Next.js 15 Monorepo Multi-Lockfile Tracing Warning
+- **Date / Agent:** 2026-12-03 / Agent 1 (Phase 7)
+- **Category:** Tooling
+- **Symptom / Wrong Assumption:** Next.js 15 `next build` emits a workspace root warning when nested inside monorepos/worktrees unless `outputFileTracingRoot` is set explicitly.
+- **Root Cause:** Next.js inferred tracing root heuristically across parent directories.
+- **Fix / Guardrail:** Set `outputFileTracingRoot: path.join(__dirname, "../../")` in `apps/web/next.config.ts` and added root `vercel.json` for clean Vercel deployment.
+
 ---
 
 ## Entry Template (Copy for New Entries)
