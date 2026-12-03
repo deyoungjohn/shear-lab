@@ -59,6 +59,13 @@
 - **Root Cause:** Upstash Redis is accessed over stateless HTTP REST (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`).
 - **Fix / Guardrail:** `UpstashRedisEventBus` pipelines `LPUSH` + `LTRIM` (200-event ring buffer per pool & global) alongside `PUBLISH`, and `/api/events/stream` polls `LRANGE` with deduplication + SSE keepalive comments. Zero extra Redis TCP client dependencies required, and both worker and Next.js share the exact same Upstash REST env vars.
 
+### FL-009 — Configuring Guards from Stonk Pools Tab Without Prior Wallet Scan
+- **Date / Agent:** 2026-12-03 / Agent 1 (Phase 4)
+- **Category:** UX / State
+- **Symptom / Wrong Assumption:** Users clicking **Configure Guard** on the new Stonk Pools tab before scanning a wallet would have `activeWallet === null`, blocking `GuardSettingsDrawer` from opening.
+- **Root Cause:** `ShearDashboard` originally gated `GuardSettingsDrawer` on `activeWallet` being set by a prior `/api/scan`.
+- **Fix / Guardrail:** Computed `effectiveWalletForDrawer = activeWallet ?? publicKey?.toBase58() ?? DEMO_WALLET` in `ShearDashboard.tsx` so users can immediately configure guards from Stonk Pools whether connected, scanned, or exploring in demo mode.
+
 ---
 
 ## Entry Template (Copy for New Entries)
