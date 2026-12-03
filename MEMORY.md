@@ -70,7 +70,7 @@
   - Moved `shear-phase-7-handoff.zip` out of Windows Downloads into `.bundles/phase-7/`, applied in `.worktrees/agent-1-phase-7`, reviewed judge-ready `README.md` & `audit-submission.ts`.
   - Verified `npm run build` (0 lockfile warnings), `npm run typecheck` (0 errors), `npm run lint` (0 warnings/errors), `npm test` (59/59 across 15 files), and `npm run audit:submission` (**ALL 6 GATES GREEN across 113 tracked files**).
   - Merged PR #7 into `deyoungjohn/shear` `main` (`86dd521`) and fast-forwarded `shear-lab` `main`.
-- **Next:** Deploy `apps/web` (Vercel) + `apps/worker` (Fly.io), run live `qa:mainnet-blink` & $2–$5 mainnet burner Blink exit test on Solscan, add screenshots + live URLs to `README.md`, record ≤3-min demo video, and submit to Superteam Earn (`AI Agents` track) before Dec 15, 23:59 UTC.
+- **Next:** Deploy full stack (`apps/web`, `apps/worker`, Postgres) on AWS Lightsail (4GB RAM / 80GB SSD) at **`https://shear.incepture.dev`** (`DEC-009`), run `npm run qa:mainnet-blink -- --url https://shear.incepture.dev` & $2–$5 mainnet burner Blink exit test on Solscan, add screenshots + live URLs to `README.md`, record ≤3-min demo video, and submit to Superteam Earn (`AI Agents` track) before Dec 15, 23:59 UTC.
 
 ---
 

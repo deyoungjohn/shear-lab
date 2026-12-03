@@ -96,3 +96,12 @@
   - `Auto` exits use native mainnet **SPL Token `Approve` delegation** (zero custom program rent).
   - Verifiable incident receipts use the mainnet **Solana Memo Program** (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`) attaching `shear:v1:<64-char-sha256>` (~0.000005 SOL base tx fee, zero rent-exempt account storage, permanently verifiable on Solscan).
 - **Rationale:** Avoids ~1.5–3+ SOL in mainnet Anchor program executable rent while remaining 100% mainnet-native, verifiable, and sub-cent per exit.
+
+### DEC-009 — Production Hosting on AWS Lightsail + `https://shear.incepture.dev`
+- **Date:** 2026-12-03
+- **Status:** ACTIVE
+- **Decision:** Host Shear's production stack on the user's existing **AWS Lightsail server (4GB RAM / 80GB SSD)** under custom HTTPS domain **`https://shear.incepture.dev`**:
+  - **`apps/web`** (Next.js 15) + **`apps/worker`** (always-on CoinGecko WS & reactive LP poller) + **PostgreSQL** co-located on Lightsail behind HTTPS reverse proxy (Caddy/Nginx with Let's Encrypt TLS).
+  - **Upstash Redis** free tier (or Redis REST) for `@shear/cg` TTL caching and worker→web SSE event bus.
+  - `NEXT_PUBLIC_APP_URL=https://shear.incepture.dev` for Solana Actions / Blinks (`/actions.json`, `/api/actions/exit/[pool]`).
+- **Rationale:** Zero extra hosting cost, zero serverless SSE timeouts, sub-millisecond DB access between web and worker, and a clean custom HTTPS domain required for Phantom/Solflare/dial.to Blinks.
