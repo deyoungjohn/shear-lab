@@ -9,7 +9,7 @@
 - **Product:** Shear — Real-time liquidity-drain circuit breaker & autonomous exit engine for Solana PumpSwap & Meteora DAMM v2.
 - **Public Code Repo:** `https://github.com/deyoungjohn/shear` (default branch: `main`, Orchestrator-only merges)
 - **Lab Repo:** `https://github.com/deyoungjohn/shear-lab` (default branch: `main`; *note: made public on 2026-12-02 by user so it could be attached to cloud agent chat — tracked in `DEC-006`*)
-- **Current Phase:** Phase 2 (`Agent 1`) implemented & verified on `feat/phase-2-db-wallet-scanner` (`e65fbe6`) — packaged in `shear-phase-2-handoff.zip` for Orchestrator review & PR merge (`DEC-006`).
+- **Current Phase:** Phase 3 (`Agent 1`) implemented & verified on `feat/phase-3-ws-worker` (`2b1dd6c`) — packaged in `shear-phase-3-handoff.zip` for Orchestrator review & PR merge (`DEC-006`).
 
 ## Key Interfaces & Contracts
 *(Populated as phases merge into `shear` `main`)*
@@ -26,10 +26,14 @@
   - Drizzle ORM Postgres schema (`src/schema.ts`) & initial SQL migration (`drizzle/0000_slow_micromacro.sql`): `guards` (unique `(wallet_address, pool_address)`), `poolProfiles` (`pool_profiles`), `signals`, `exits`, `replayFixtures` (`replay_fixtures`), `replayEvents` (`replay_events`)
   - Inferred types: `Guard`, `NewGuard`, `PoolProfile`, `NewPoolProfile`, `Signal`, `NewSignal`, `ExitRecord`, `NewExitRecord`, `ReplayFixture`, `NewReplayFixture`, `ReplayEvent`, `NewReplayEvent`
   - Client & repositories: `createDb(databaseUrl?)`, `getDatabaseUrlFromEnv()`, `GuardRepository`, `PostgresGuardRepository`, `MemoryGuardRepository`, `createGuardRepositoryFromEnv()`, `validateCreateGuardInput`, `validateUpdateGuardInput`, `GuardValidationError`
-- `apps/worker` (`@shear/worker`): Phase 1 entry stub (`getWorkerInfo`); *Pending Phase 3 WS worker*
+- `apps/worker` (`@shear/worker`):
+  - WS Manager (`src/ws-manager.ts`): `CoinGeckoWsManager`, `MAX_WS_CONNECTIONS = 10`, `MAX_SUBS_PER_CHANNEL = 100`, `computeBackoffMs`, subscribes to `G1` (`OnchainSimpleTokenPrice`), `G2` (`OnchainTrade`), `G5` (`OnchainPoolStats`), heartbeat ping/pong watchdog, jittered exponential backoff reconnect, `onNormalizedEvent` hook for Phase 4.
+  - Reactive LP Poller (`src/reactive-poller.ts`): `ReactiveLiquidityPoller`, `shouldTriggerReactivePoll({ reserveDropPct, currentScore })` (`>5%` or `>=20`), DEX-gated (`FL-001`), cooldown + per-pool event-ID deduplication.
+  - Event Bus (`src/event-bus.ts`): `ShearLiveEvent` discriminated union (`reserve_update` | `trade` | `pool_stats` | `liquidity_remove` | `credit_budget` | `worker_status`), `UpstashRedisEventBus` (`LPUSH`+`LTRIM` 200 ring buffer + `PUBLISH`), `MemoryEventBus`, `createEventBusFromEnv()`.
+  - Ops & Runtime: `GuardSyncLoop` (15s Postgres active-guard sync + `WORKER_WATCH_POOLS` fallback), `CreditBudgetMonitor` (10-min `/key` check), `createHealthServer` (`GET /health`), `startWorkerFromEnv(options)`, `apps/worker/Dockerfile`, `apps/worker/fly.toml`.
 - `apps/web` (`@shear/web`):
-  - API routes: `GET`/`POST /api/scan` (`WalletScanResult` via server-only `@shear/cg` with labeled `source: "demo"` fallback), `GET`/`POST /api/guards`, `PATCH`/`DELETE /api/guards/[id]`
-  - UI: `SolanaWalletProvider` (Phantom, Solflare, Wallet Standard/Backpack), `ShearDashboard` (Connect Wallet + Paste Address + Demo Wallet, metrics strip, `RiskCard` grid, `GuardSettingsDrawer` for Watch/Ask/Auto + slippage + exit target + LP threshold, visible `<CgAttribution />`)
+  - API routes: `GET`/`POST /api/scan`, `GET`/`POST /api/guards`, `PATCH`/`DELETE /api/guards/[id]`, `GET /api/events/stream` (SSE bridge over Upstash Redis ring buffer with `?pool=` filter and keepalive comments)
+  - UI: `SolanaWalletProvider` (Phantom, Solflare, Wallet Standard/Backpack), `ShearDashboard`, `RiskCard`, `GuardSettingsDrawer`, visible `<CgAttribution />`
 
 ---
 
@@ -96,6 +100,23 @@
   - Pushed `feat/phase-2-db-wallet-scanner`, opened and merged PR #2 into `deyoungjohn/shear` `main`, and fast-forwarded `shear-lab` `main` with `shear-lab-agent-1-phase-2.bundle`.
   - Updated `DEC-006` and `.gitignore` (`.bundles/`): going forward, Orchestrator copies cloud agent handoff zips directly from `/mnt/c/Users/DELL/Downloads` upon user nudge (no chat uploads required).
 - **Next:** Dispatch Phase 3 (`apps/worker` CoinGecko WS manager & reactive `liquidity_events` poller).
+
+### 2026-12-03 — Phase 3: Long-Running CoinGecko WS Worker, Reactive LP Poller & SSE Stream (Agent 1)
+- **PR / Commit:** Branch `feat/phase-3-ws-worker` · commit `2b1dd6c` (packaged in `shear-phase-3-handoff.zip` per `DEC-006`)
+- **Summary:**
+  - Built `CoinGeckoWsManager` (`apps/worker/src/ws-manager.ts`) subscribing to `G1` (`OnchainSimpleTokenPrice`), `G2` (`OnchainTrade` with `txf`), and `G5` (`OnchainPoolStats`), enforcing Analyst plan caps (`MAX_WS_CONNECTIONS = 10`, `MAX_SUBS_PER_CHANNEL = 100`), ping/pong heartbeat watchdog, jittered exponential backoff reconnect, and `onNormalizedEvent` hook for Phase 4.
+  - Built `ReactiveLiquidityPoller` (`apps/worker/src/reactive-poller.ts`) strictly dormant by default, triggered only on `reserveDropPct > 5` or `score >= 20`, hard-gated to `pumpswap` & `meteora-damm-v2` (`FL-001`), with per-pool cooldown and bounded event-ID deduplication.
+  - Built normalized `EventBus` (`UpstashRedisEventBus` via Upstash REST pipeline `LPUSH`+`LTRIM`+`PUBLISH` and `MemoryEventBus` fallback), `GuardSyncLoop` (15s active-guard Postgres sync + `WORKER_WATCH_POOLS` fallback), `CreditBudgetMonitor` (10-min `/key` check), `GET /health` HTTP server, graceful shutdown, `apps/worker/Dockerfile`, and `apps/worker/fly.toml`.
+  - Built `GET /api/events/stream` SSE endpoint in `apps/web` bridging Upstash Redis ring buffer to UI with `?pool=` filter and keepalive comments.
+  - Updated `.env.example` with `WORKER_PORT`, `WORKER_WATCH_POOLS`, `WORKER_SYNC_INTERVAL_MS`, `WORKER_CREDIT_CHECK_INTERVAL_MS`.
+- **Verification:**
+  - `npm install` — passed
+  - `npm run build` — passed (all 5 workspaces + Next.js 15 production build including `/api/events/stream`)
+  - `npm run typecheck` — passed (all 5 workspaces + `scripts/`, 0 errors)
+  - `npm run lint` — passed (`✔ No ESLint warnings or errors`)
+  - `npm test` — passed (6 test files, **29/29** tests green)
+  - `node apps/worker/dist/index.js` (no key) — exited cleanly with instructions (`DEC-005`)
+- **Next:** Orchestrator to review/merge `feat/phase-3-ws-worker` via worktree (`DEC-006`), apply `shear-lab-agent-1-phase-3.bundle`, and dispatch Phase 4 (`packages/core` Drain Velocity Engine, LLM rationale writer, and Stonk Pool scanner).
 
 ---
 

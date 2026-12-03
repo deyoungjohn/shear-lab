@@ -52,6 +52,13 @@
 - **Root Cause:** Transitive wallet adapter dependencies (`@keystonehq/sdk` -> `react-modal`) declare older React peer ranges, causing npm workspaces to hoist `react-dom@16.14.0` into root `node_modules/`.
 - **Fix / Guardrail:** Added `"overrides": { "react": "^19.0.0", "react-dom": "^19.0.0" }` to root `package.json` and regenerated `package-lock.json`. Keep this override in root `package.json` for all future phases.
 
+### FL-008 — Upstash Redis REST Ring Buffer Chosen Over Raw Redis TCP Pub/Sub for Serverless SSE Bridge
+- **Date / Agent:** 2026-12-03 / Agent 1 (Phase 3)
+- **Category:** Tooling
+- **Symptom / Wrong Assumption:** Serverless Next.js route handlers (`/api/events/stream`) cannot reliably hold raw Redis TCP `SUBSCRIBE` connections across cold starts and edge/serverless timeouts.
+- **Root Cause:** Upstash Redis is accessed over stateless HTTP REST (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`).
+- **Fix / Guardrail:** `UpstashRedisEventBus` pipelines `LPUSH` + `LTRIM` (200-event ring buffer per pool & global) alongside `PUBLISH`, and `/api/events/stream` polls `LRANGE` with deduplication + SSE keepalive comments. Zero extra Redis TCP client dependencies required, and both worker and Next.js share the exact same Upstash REST env vars.
+
 ---
 
 ## Entry Template (Copy for New Entries)
