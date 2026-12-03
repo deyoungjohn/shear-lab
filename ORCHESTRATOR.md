@@ -3,6 +3,7 @@
 > **Orchestrator Rules (Mandatory):**
 > 1. **Always Write the Next Prompt:** You must always write the next prompt for the next agent(s) without asking (immediately upon completing/merging a phase).
 > 2. **Prompt Handoff Nudge:** After writing any agent prompt, always provide a short, copy-pasteable nudge in chat so the user can immediately dispatch the agent.
+> 3. **Move (Never Copy) Handoff Bundles:** Always `mv` handoff zips from `/mnt/c/Users/DELL/Downloads` into `shear-lab/.bundles/` (never `cp`) so the user's Downloads folder stays uncluttered.
 
 > **Maintained exclusively by the Orchestrator.**  
 > Records architectural, product, process, and scope decisions made throughout the Shear build (Dec 2 – Dec 15, 2026). Agents must read this file before starting work and treat all `ACTIVE` decisions as binding.
@@ -10,7 +11,7 @@
 ---
 
 ## Current Build State
-- **Active Phase:** Phase 3 merged (`PR #3`, `73f991a`) → Dispatching **Phase 4 (Agent 1 — Cloud)** (`prompts/agent-1-phase-4.md`)
+- **Active Phase:** Phase 4 merged (`PR #4`, `981ff12`) → Dispatching **Phase 5 (Agent 1 — Cloud)** (`prompts/agent-1-phase-5.md`)
 - **Selected Hackathon Track:** *TBD — provisionally `AI Agents`, finalized after Day 1 Latency Spike results*
 - **Target Submission Deadline:** December 15, 2026, 23:59 UTC (Superteam Earn — Long Tail Hackathon)
 
@@ -64,7 +65,7 @@
 - **Date:** 2026-12-02
 - **Status:** ACTIVE
 - **Decision:** Because cloud agents cannot push to GitHub (even with both repos public), every cloud agent MUST package its work as git bundles in a handoff zip (`shear-<phase>.bundle` for its feature branch on `deyoungjohn/shear`, `shear-lab-<agent>.bundle` for doc updates on `deyoungjohn/shear-lab`, plus `<agent>-handoff.md`). Upon user nudge (no chat upload needed), the Orchestrator:
-  1. Copies the downloaded handoff zip from Windows Downloads (`/mnt/c/Users/DELL/Downloads`) into `shear-lab/.bundles/` (ignored by `.gitignore`).
+  1. Moves (`mv`, never `cp`) the downloaded handoff zip from Windows Downloads (`/mnt/c/Users/DELL/Downloads`) into `shear-lab/.bundles/` (ignored by `.gitignore`) so Windows Downloads stays uncluttered.
   2. Creates a dedicated git worktree at `shear-lab/.worktrees/<agent>` off `deyoungjohn/shear` (ignored by `shear-lab/.gitignore`).
   3. Fetches and checks out the agent's feature branch from the bundle into that worktree.
   4. Reviews the code and runs full verification (`npm ci`, `build`, `typecheck`, `lint`, `test`, secret scan).

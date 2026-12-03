@@ -9,7 +9,8 @@
 - **Product:** Shear — Real-time liquidity-drain circuit breaker & autonomous exit engine for Solana PumpSwap & Meteora DAMM v2.
 - **Public Code Repo:** `https://github.com/deyoungjohn/shear` (default branch: `main`, Orchestrator-only merges)
 - **Lab Repo:** `https://github.com/deyoungjohn/shear-lab` (default branch: `main`; *note: made public on 2026-12-02 by user so it could be attached to cloud agent chat — tracked in `DEC-006`*)
-- **Current Phase:** Phase 4 (`Agent 1`) implemented & verified on `feat/phase-4-risk-engine-stonks` (`5e7bee0`) — packaged in `shear-phase-4-handoff.zip` for Orchestrator review & PR merge (`DEC-006`).
+- **Current Phase:** Phase 4 merged (`PR #4`, `981ff12`) → Dispatching **Phase 5 (Agent 1 — Cloud)** (`prompts/agent-1-phase-5.md`).
+- **Operational Rule (Bundle Hygiene):** Always **move (`mv`, never copy)** handoff zips from `/mnt/c/Users/DELL/Downloads` into `shear-lab/.bundles/` to keep Windows Downloads uncluttered (`ORCHESTRATOR.md` Rule 3 / `DEC-006`).
 
 ## Key Interfaces & Contracts
 *(Populated as phases merge into `shear` `main`)*
@@ -72,6 +73,14 @@
   - `npm run lint` — passed (`✔ No ESLint warnings or errors`)
   - `npm test` — passed (9 test files, **40/40** tests green)
 - **Next:** Orchestrator to review/merge `feat/phase-4-risk-engine-stonks` via worktree (`DEC-006`), apply `shear-lab-agent-1-phase-4.bundle`, and dispatch Phase 5 (Replay Lab historical ingestion, 60-token calibration runner, and trade-by-trade playback UI).
+
+### 2026-12-03 — Phase 4 PR #4 Merged, Move-Bundles Rule Added & Phase 5 Dispatched (Orchestrator)
+- **PR / Commit:** `https://github.com/deyoungjohn/shear/pull/4` · merged into `shear` `main` at `981ff12`
+- **Summary:**
+  - Moved `shear-phase-1-handoff.zip` through `shear-phase-4-handoff.zip` out of `/mnt/c/Users/DELL/Downloads` into `.bundles/phase-{1..4}/` and recorded the **move-never-copy** rule in `ORCHESTRATOR.md` (Rule 3 / `DEC-006`) and `MEMORY.md`.
+  - Applied `shear-phase-4.bundle` in dedicated worktree `.worktrees/agent-1-phase-4`, reviewed `@shear/core` (`engine.ts`, `receipt.ts`, `rationale.ts` — Rule 5 compliant, zero secret patterns), and verified `npm run build`, `npm run typecheck`, `npm run lint`, and `npm test` (40/40 across 9 files).
+  - Pushed `feat/phase-4-risk-engine-stonks`, opened and merged PR #4 into `deyoungjohn/shear` `main`, fast-forwarded `shear-lab` `main`, and authored `prompts/agent-1-phase-5.md`.
+- **Next:** Agent 1 implements Phase 5 (Replay Lab historical ingestion script, 60-token empirical calibration runner, zero-live-call playback API, and interactive Replay Lab Hero UI).
 
 ---
 
