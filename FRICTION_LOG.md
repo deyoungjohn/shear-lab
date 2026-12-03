@@ -73,12 +73,19 @@
 - **Root Cause:** `apps/web` uses `moduleResolution: "bundler"` while `tsconfig.base.json` uses `NodeNext`.
 - **Fix / Guardrail:** Updated `scripts/tsconfig.json` to `"module": "ESNext", "moduleResolution": "bundler"` (matching `tsx` runtime resolution) and removed `"rootDir": "."`. Both `npm run typecheck` and `tsx scripts/*.ts` work cleanly.
 
-### FL-011 — CoinGecko `OnchainTrade (G2)` WS Emits Stale Last-Trade Snapshot Upon Subscribe
-- **Date / Agent:** 2026-12-03 / Orchestrator (Live Benchmark Run 2)
+### FL-011 — CoinGecko `OnchainTrade (G2)` WS Emits Stale Last-Trade Snapshot Upon Subscribe *(RESOLVED in Phase 6)*
+- **Date / Agent:** 2026-12-03 / Orchestrator (Live Benchmark Run 2) → Fixed by Agent 1 (Phase 6)
 - **Category:** API Quirk
 - **Symptom / Wrong Assumption:** Assumed every `OnchainTrade (G2)` message received after `set_pools` is a brand-new live trade. In Run 1, 1 of 4 trades had a `106,229 ms` age while the 3 live trades were `3,164–4,929 ms`. In Run 2 (top-24h-volume pools that had gone quiet), the 2 received trades had ages of `9h` and `15.7h`!
 - **Root Cause:** CoinGecko Analyst WebSocket immediately pushes the most recent historical trade snapshot per pool upon `set_pools` subscription.
-- **Fix / Guardrail:** In `apps/worker` (`CoinGeckoWsManager` / `WorkerRiskPipeline`) and `scripts/spike-latency.ts`, ignore/flag `OnchainTrade` events whose trade timestamp predates the WebSocket subscription time (`tradeTsMs < subscribedAtMs - 15_000`) so stale initial snapshots never skew latency telemetry or trigger false `DEV_SELL` alerts. Scheduled in Phase 6 (`prompts/agent-1-phase-6.md`).
+- **Fix / Guardrail:** Implemented in Phase 6: both `CoinGeckoWsManager` (`apps/worker/src/ws-manager.ts`) and `scripts/spike-latency.ts` record `subscribedAtMs` on `set_pools` and drop `OnchainTrade (G2)` snapshots where `tradeTsMs < subscribedAtMs - 15_000` (verified by unit test in `apps/worker/test/phase6-execution.test.ts`).
+
+### FL-012 — `@solana/web3.js` CJS Entry Triggers `require(esm)` Error Under Vitest on Node 18
+- **Date / Agent:** 2026-12-03 / Agent 1 (Phase 6)
+- **Category:** Tooling
+- **Symptom / Wrong Assumption:** Importing `@solana/web3.js` in Vitest (`phase6-blinks.test.ts`) threw `ERR_REQUIRE_ESM` because `rpc-websockets/dist/index.cjs` called `require('uuid')` on ESM-only `uuid@11` under Node 18.20.4.
+- **Root Cause:** Vitest resolved `@solana/web3.js` to its CommonJS entry (`lib/index.cjs.js`) instead of its ESM build (`lib/index.esm.js`).
+- **Fix / Guardrail:** Added `"@solana/web3.js": path.resolve(__dirname, "node_modules/@solana/web3.js/lib/index.esm.js")` to `resolve.alias` in root `vitest.config.ts`. Works cleanly across both Node 18 and Node 20+.
 
 ---
 
