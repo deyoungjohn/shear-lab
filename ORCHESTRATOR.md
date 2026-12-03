@@ -1,7 +1,8 @@
 # ORCHESTRATOR.md — Orchestrator Decision Log
 
-> **Orchestrator Rule — Prompt Handoff Nudge:**  
-> After writing any agent prompt, always provide a short, copy-pasteable nudge in chat so the user can immediately dispatch the agent.
+> **Orchestrator Rules (Mandatory):**
+> 1. **Always Write the Next Prompt:** You must always write the next prompt for the next agent(s) without asking (immediately upon completing/merging a phase).
+> 2. **Prompt Handoff Nudge:** After writing any agent prompt, always provide a short, copy-pasteable nudge in chat so the user can immediately dispatch the agent.
 
 > **Maintained exclusively by the Orchestrator.**  
 > Records architectural, product, process, and scope decisions made throughout the Shear build (Dec 2 – Dec 15, 2026). Agents must read this file before starting work and treat all `ACTIVE` decisions as binding.
@@ -9,7 +10,7 @@
 ---
 
 ## Current Build State
-- **Active Phase:** Phase 2 merged (`PR #2`, `45e7982`) → Ready to dispatch **Phase 3** (`apps/worker` WS manager & reactive LP poller)
+- **Active Phase:** Phase 2 merged (`PR #2`, `45e7982`) → Dispatching **Phase 3 (Agent 1 — Cloud)** (`prompts/agent-1-phase-3.md`)
 - **Selected Hackathon Track:** *TBD — provisionally `AI Agents`, finalized after Day 1 Latency Spike results*
 - **Target Submission Deadline:** December 15, 2026, 23:59 UTC (Superteam Earn — Long Tail Hackathon)
 
