@@ -94,6 +94,27 @@
 - **Root Cause:** Next.js inferred tracing root heuristically across parent directories.
 - **Fix / Guardrail:** Set `outputFileTracingRoot: path.join(__dirname, "../../")` in `apps/web/next.config.ts` and added root `vercel.json` for clean Vercel deployment.
 
+### FL-014 — `litesvm` Native Binding Unresolved Under Cloud Sandbox (Node 18.20.4 / npm 9 / Debian 12 glibc 2.36)
+- **Date / Agent:** 2026-12-03 / Agent 1 (Phase 8)
+- **Category:** Tooling
+- **Symptom / Wrong Assumption:** Probing `npm install litesvm` in the cloud sandbox threw `Error: Cannot find native binding` (`Cannot find module 'litesvm-linux-x64-gnu'` / `litesvm-wasm32-wasi`).
+- **Root Cause:** `litesvm` optional native binary packages did not resolve under npm 9.2.0 / Node 18.20.4 / Debian 12 glibc 2.36.
+- **Fix / Guardrail:** Followed `prompts/agent-1-phase-8.md` fallback: built `scripts/sim-mainnet-tx.ts` (`npm run sim:tx`) with full `@solana/web3.js` transaction compilation, real Ed25519 `verifySignatures()`, SPL Token v1 opcode (`4`/`5`/`12`) + Memo UTF-8 byte decoding, and an atomic SPL Token allowance state-machine simulator verifying all 4 security scenarios cleanly with zero native-binary fragility across Node 18 and Node 20+.
+
+### FL-015 — Importing `@shear/core` Root in Client Components Pulls `node:crypto` into Next.js Webpack
+- **Date / Agent:** 2026-12-03 / Agent 1 (Phase 8)
+- **Category:** Tooling
+- **Symptom / Wrong Assumption:** Importing `buildSplApproveInstruction` from `@shear/core` root inside `"use client"` `GuardSettingsDrawer.tsx` caused `next build` to fail with `UnhandledSchemeError: Reading from "node:crypto"`.
+- **Root Cause:** `@shear/core` root (`dist/index.js`) re-exports `receipt.js`, which imports `node:crypto`.
+- **Fix / Guardrail:** Added a dedicated browser-safe subpath export `"./spl-delegate"` in `packages/core/package.json` (mirroring `@shear/cg/attribution`) and imported runtime SPL instruction builders from `@shear/core/spl-delegate` in `GuardSettingsDrawer.tsx`.
+
+### FL-016 — `fast-check` Fuzzing Caught Whitespace-Only `outputMint` Fallback Bug in `AgentSafetyGuard`
+- **Date / Agent:** 2026-12-03 / Agent 1 (Phase 8)
+- **Category:** Bug
+- **Symptom / Wrong Assumption:** Adversarial `fast-check` fuzzing shrunk a counterexample `outputMint: " "` that bypassed `DISALLOWED_EXIT_MINT` in `AgentSafetyGuard.validateStaticPolicy`.
+- **Root Cause:** `input.outputMint?.trim() || exitTargetToMint(input.exitTarget)` treated whitespace-only `outputMint` as falsy and silently fell back to `USDC_MINT`.
+- **Fix / Guardrail:** Changed resolution to `input.outputMint !== undefined ? input.outputMint.trim() : exitTargetToMint(input.exitTarget)` so any explicitly supplied blank/invalid `outputMint` is strictly rejected with `DISALLOWED_EXIT_MINT`. Verified across 500 randomized `fast-check` runs.
+
 ---
 
 ## Entry Template (Copy for New Entries)
