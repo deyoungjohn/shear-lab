@@ -86,6 +86,15 @@
   - **WS `OnchainTrade (G2)` (`n = 4`):** `min = 3,164 ms`, `p50 = 4,929 ms`, `p95/max = 106,229 ms` (1 outlier), `verdict = NO_GO` on strict `<10s` p95 gate.
 - **Decision (`DEC-007`):** Finalized track as **`AI Agents`**. With ~4.9s median WS latency and ~450ms `liquidity_events` probes, Shear excels at multi-minute drains, developer-history risk cards, Ask-mode Solana Blinks, and Replay Lab calibration (not single-slot MEV frontrunning).
 
+### 2026-12-03 — Phase 5 PR #5 Merged, High-Volume Benchmark Run 2 & Phase 6 Dispatched (Orchestrator)
+- **PR / Commit:** `https://github.com/deyoungjohn/shear/pull/5` · merged into `shear` `main` at `5cbb8dc`
+- **Summary:**
+  - Moved `shear-phase-5-handoff.zip` out of Windows Downloads into `.bundles/phase-5/`, applied in `.worktrees/agent-1-phase-5`, verified secret scan (0 matches), `npm run build`, `npm run typecheck`, `npm run lint`, `npm test` (45/45 across 11 files), `npm run replay:calibrate` (96.5% precision / 93.3% recall / 3.3% FPR / 115s median lead time), and `npm run replay:ingest` (graceful no-key exit).
+  - Merged PR #5 into `deyoungjohn/shear` `main` (`5cbb8dc`) and merged `shear-lab-agent-1-phase-5.bundle` cleanly into `shear-lab` `main`.
+  - **High-Volume Live Benchmark Run 2 (`2026-12-03T10:54:49Z`):** Verified live `liquidity_events` returning **4 real LP-remove events** on PumpSwap (`1,188 ms`) and **2 real LP-remove events** on Meteora DAMM v2 (`536 ms`). Confirmed `FL-011` (CoinGecko WS sends an initial last-trade snapshot on `set_pools` subscribe; live trades in Run 1 arrived in **3.16s–4.93s**).
+  - Authored `prompts/agent-1-phase-6.md` for Phase 6 (Jupiter Swap API, Solana Actions/Blinks, policy-bounded `Auto` executor, Telegram alerts, Solana Memo receipts + "USD Saved" cron, Live Feed & Receipts UI tab, plus `FL-011` WS snapshot filter).
+- **Next:** Agent 1 implements Phase 6 on `feat/phase-6-execution-blinks`.
+
 ---
 
 ## Entry Template (Copy for New Entries)
