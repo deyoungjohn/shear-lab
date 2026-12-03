@@ -15,3 +15,4 @@ shear/
 Thumbs.db
 *.log
 node_modules/
+*:Zone.Identifier
