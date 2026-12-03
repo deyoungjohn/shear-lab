@@ -66,6 +66,13 @@
 - **Root Cause:** `ShearDashboard` originally gated `GuardSettingsDrawer` on `activeWallet` being set by a prior `/api/scan`.
 - **Fix / Guardrail:** Computed `effectiveWalletForDrawer = activeWallet ?? publicKey?.toBase58() ?? DEMO_WALLET` in `ShearDashboard.tsx` so users can immediately configure guards from Stonk Pools whether connected, scanned, or exploring in demo mode.
 
+### FL-010 — Cross-Workspace Imports in `scripts/tsconfig.json` (`NodeNext` vs `bundler`)
+- **Date / Agent:** 2026-12-03 / Agent 1 (Phase 5)
+- **Category:** Tooling
+- **Symptom / Wrong Assumption:** `scripts/calibrate-replay.ts` imports `apps/web/src/lib/replay-calibration`, which uses Next.js extensionless relative imports (`bundler` resolution), while `scripts/tsconfig.json` originally enforced `rootDir: "."` and `NodeNext`.
+- **Root Cause:** `apps/web` uses `moduleResolution: "bundler"` while `tsconfig.base.json` uses `NodeNext`.
+- **Fix / Guardrail:** Updated `scripts/tsconfig.json` to `"module": "ESNext", "moduleResolution": "bundler"` (matching `tsx` runtime resolution) and removed `"rootDir": "."`. Both `npm run typecheck` and `tsx scripts/*.ts` work cleanly.
+
 ---
 
 ## Entry Template (Copy for New Entries)
