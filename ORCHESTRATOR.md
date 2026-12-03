@@ -12,7 +12,7 @@
 
 ## Current Build State
 - **Active Phase:** Phase 4 merged (`PR #4`, `981ff12`) → Dispatching **Phase 5 (Agent 1 — Cloud)** (`prompts/agent-1-phase-5.md`)
-- **Selected Hackathon Track:** *TBD — provisionally `AI Agents`, finalized after Day 1 Latency Spike results*
+- **Selected Hackathon Track:** **`AI Agents`** *(confirmed after Dec 3 live benchmark — see `DEC-007`: ~4.9s p50 WS latency supports autonomous Drain Velocity monitoring + grounded rationales + Ask/Auto exits, while emphasizing Replay Lab calibration and pre-emptive risk cards rather than sub-second MEV frontrunning)*
 - **Target Submission Deadline:** December 15, 2026, 23:59 UTC (Superteam Earn — Long Tail Hackathon)
 
 ---
@@ -73,3 +73,15 @@
   6. Applies the `shear-lab` doc bundle to `shear-lab` `main` and pushes.
 - **Rationale:** Gives every cloud agent an isolated, clean review worktree while keeping `deyoungjohn/shear` `main` strictly Orchestrator-gated via real GitHub PRs.
 - **Note on `DEC-001`:** `deyoungjohn/shear-lab` was made public on 2026-12-02 so cloud agents can attach it cleanly; Rule 3 (zero secrets in either repo) remains strictly enforced.
+
+### DEC-007 — Live CoinGecko Latency Benchmark & Track Finalization (`AI Agents`)
+- **Date:** 2026-12-03
+- **Status:** ACTIVE
+- **Live Benchmark Results (`npm run spike:latency -- --duration-sec 60`):**
+  - **Pools tested:** PumpSwap (`8PiW2VViJ6pP3My6xWMi55cBf6Xu5oCr6EKLiW1ZKTKF`) & Meteora DAMM v2 (`2HdjwNbui8URfyiXqtFHpuRDgf7B779oU7g1dAdqnu31`)
+  - **WS `OnchainTrade (G2)` (`n = 4` trades in 60s):** `min = 3,164 ms`, **`p50 = 4,929 ms`**, `p95/max = 106,229 ms` (1 outlier — likely initial subscribe backfill or delayed index), `mean = 31,138 ms`.
+  - **REST `liquidity_events`:** PumpSwap `466 ms` (HTTP 200 OK), Meteora DAMM v2 `440 ms` (HTTP 200 OK).
+- **Decision:**
+  1. Finalize hackathon submission track as **`AI Agents`** (single track per Long Tail rules).
+  2. Position Shear around **multi-minute liquidity drains (~4.9s median WS arrival + ~450ms reactive `liquidity_events` checks)**, leaning heavily on **Replay Lab empirical calibration**, **developer-history/serial-rugger risk cards**, **1-tap Ask-mode Solana Blinks**, and **policy-bounded Auto exits** — never claiming sub-second Jito MEV frontrunning (per Blueprint Section 8 & 9).
+  3. Note for Phase 6 / QA: filter out stale initial WS backfill trades (`Date.now() - tradeTs > 60s`) or test on higher-volume pools for cleaner p95 telemetry.

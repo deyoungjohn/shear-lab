@@ -82,6 +82,13 @@
   - Pushed `feat/phase-4-risk-engine-stonks`, opened and merged PR #4 into `deyoungjohn/shear` `main`, fast-forwarded `shear-lab` `main`, and authored `prompts/agent-1-phase-5.md`.
 - **Next:** Agent 1 implements Phase 5 (Replay Lab historical ingestion script, 60-token empirical calibration runner, zero-live-call playback API, and interactive Replay Lab Hero UI).
 
+### 2026-12-03 — Live CoinGecko Analyst Benchmark Run & Track Finalized (Orchestrator)
+- **Command:** `npm run spike:latency -- --duration-sec 60` (using gitignored, untracked `shear/.env`)
+- **Results (2026-12-03T10:47:59Z):**
+  - **REST `liquidity_events`:** PumpSwap `466 ms` (OK), Meteora DAMM v2 `440 ms` (OK) — both verified live with sub-500ms latency.
+  - **WS `OnchainTrade (G2)` (`n = 4`):** `min = 3,164 ms`, `p50 = 4,929 ms`, `p95/max = 106,229 ms` (1 outlier), `verdict = NO_GO` on strict `<10s` p95 gate.
+- **Decision (`DEC-007`):** Finalized track as **`AI Agents`**. With ~4.9s median WS latency and ~450ms `liquidity_events` probes, Shear excels at multi-minute drains, developer-history risk cards, Ask-mode Solana Blinks, and Replay Lab calibration (not single-slot MEV frontrunning).
+
 ---
 
 ## Entry Template (Copy for New Entries)
