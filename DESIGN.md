@@ -35,8 +35,9 @@ Multi-layered radial and conic silk ribbon gradient spanning the hero and fading
 
 ## 2. Typography
 
-- **Display & UI Sans:** `Plus Jakarta Sans` (400, 500, 600, 700)
-- **Monospace / Telemetry:** `JetBrains Mono` (400, 500, 600) with `tabular-nums` for USD figures, Drain Velocity scores, block numbers, and `shear:v1:<sha256>` receipts.
+- **Display Headings & Wordmark (`font-display`):** `Bricolage Grotesque` (600, 700, 800) — applied to `h1`, `h2`, `h3`, and the `SHEAR` wordmark.
+- **Body Copy & UI Controls (`font-sans`):** `Inter` (400, 500, 600, 700) — applied to paragraphs, nav links, inputs, and buttons.
+- **Addresses, Hashes & Telemetry (`font-mono`):** `JetBrains Mono` (400, 500, 600) with `tabular-nums` for Solana addresses, `shear:v1:<sha256>` receipts, USD figures, Drain Velocity scores, and block numbers.
 
 | Scale | Size | Line Height | Weight | Tracking | Usage |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -51,11 +52,10 @@ Multi-layered radial and conic silk ribbon gradient spanning the hero and fading
 
 ## 3. Card & Chrome Patterns
 
-1. **Floating Frosted Nav Pill (External Pages):**
-   - `rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md px-2 py-1.5`
-   - Center tabs strictly: **How it works**, **Docs**, **Demo**
-   - Left: `#8C52FF` Shear logo + `SHEAR` wordmark
-   - Right: Solid `#7C3AED` button **`Launch App ↗`** (links directly to `/app`, zero login wall)
+1. **Liquid-Glass External Nav Bar (`.site-bar`, adapted from `liquid-glass-formula.md` §4):**
+   - Fixed full-width bar (`h-16`): `background: rgba(255, 255, 255, 0.008)`, `border-bottom: 1px solid rgba(255, 255, 255, 0.1)`, `backdrop-filter: blur(3px)`, `box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08)` with `@supports not (backdrop-filter: blur(1px))` fallback (`rgba(0, 0, 0, 0.88)`).
+   - Active tab highlight (`.nav-pill-active`): `background: rgba(140, 82, 255, 0.26)`, `box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.5)`.
+   - Center tabs strictly: **How it works**, **Docs**, **Demo**; Left: `#8C52FF` Shear logo + Bricolage Grotesque `SHEAR` wordmark; Right: Solid `#7C3AED` **`Launch App ↗`** button.
 2. **Hero Announcement Pill:**
    - `rounded-full border border-white/20 bg-white/10 backdrop-blur-md p-1 pr-3.5`
    - Inner lime badge `bg-[#C4F82A] text-[#090812] rounded-full px-2.5 py-0.5 text-[11px] font-bold` (`NEW`) + `"2-Wallet SPL Approve & 60-Token Replay Lab Live →"`
